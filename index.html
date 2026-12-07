@@ -39,38 +39,33 @@ In your html page, add the snippet and call gtag_report_conversion when someone 
     }
   </script>
 
-  <!-- Microsoft Advertising UET tag -->
+  <!-- Microsoft Advertising UET tag (ti 343291399) -->
+  <!-- Speed: only the small queue and consent settings run here. The bat.js download
+       (window.loadUET) starts from the analytics lazy loader below, after the first
+       interaction or 3.5 s. Anything pushed to uetq before then is queued and sent when bat.js loads. -->
   <script>
-    (function(w, d, t, u, o) {
+    window.uetq = window.uetq || [];
+    // Consent Mode: default denied, then granted (as set up by the Ads team).
+    // With a cookie banner, run the 'update' line only after the visitor clicks Accept.
+    window.uetq.push('consent', 'default', { 'ad_storage': 'denied' });
+    window.uetq.push('consent', 'update', { 'ad_storage': 'granted' });
+    window.loadUET = function () {
+      if (window.__uetLoaded) return;
+      window.__uetLoaded = true;
+      (function (w, d, t, u, o) {
         w[u] = w[u] || [], o.ts = (new Date).getTime();
         var n = d.createElement(t);
         n.src = "https://bat.bing.net/bat.js?ti=" + o.ti + ("uetq" != u ? "&q=" + u : ""),
-        n.async = 1, n.onload = n.onreadystatechange = function() {
-            var s = this.readyState;
-            s && "loaded" !== s && "complete" !== s ||
-            (o.q = w[u], w[u] = new UET(o), w[u].push("pageLoad"),
-            n.onload = n.onreadystatechange = null)
-    };
+        n.async = 1, n.onload = n.onreadystatechange = function () {
+          var s = this.readyState;
+          s && "loaded" !== s && "complete" !== s ||
+          (o.q = w[u], w[u] = new UET(o), w[u].push("pageLoad"),
+          n.onload = n.onreadystatechange = null)
+        };
         var i = d.getElementsByTagName(t)[0];
         i.parentNode.insertBefore(n, i);
-    })(window, document, "script", "uetq", {
-        ti:"343291399",
-        enableAutoSpaTracking: true
-    });
-  </script>
-  <!-- You can set default Consent Mode right after the UET tag -->
-  <script>
-     window.uetq = window.uetq || [];
-     window.uetq.push('consent', 'default', {
-       'ad_storage': 'denied'
-     });
-  </script>
-  <!-- Implement a cookie banner or another method to collect user consent. When a user grants consent (e.g., selects 'Accept' on your banner), update the consent settings using the command below. -->
-  <script>
-     window.uetq = window.uetq || [];
-     window.uetq.push('consent', 'update', {
-       'ad_storage': 'granted'
-     });
+      })(window, document, "script", "uetq", { ti: "343291399", enableAutoSpaTracking: true });
+    };
   </script>
   <!-- End Microsoft Advertising UET tag -->
 
@@ -430,6 +425,9 @@ In your html page, add the snippet and call gtag_report_conversion when someone 
         // so it adds nothing to page load.
         !function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f)}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");
         oaiq("init",{pixelId:"49rLrUkSxD88P1nYEShTpv",debug:true});
+
+        // Microsoft Advertising UET (bat.js)
+        if (window.loadUET) window.loadUET();
 
         // container first, so tags inside GTM fire before the Ads configs
         if (window.loadGTM) window.loadGTM();
